@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>我的工作台</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="工作台">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-check-square" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="m19 5 2-2"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12"/><path d="M6 2v4l6 6-6 6v4"/><path d="M18 2v4l-6 6 6 6v4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="m12 17-5 3 1-6-4-4h5l3-7 3 7h5l-4 4 1 6Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 17V5M7 10l5-5 5 5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="m10 14 10-10"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.5 0-4-3-6.5-4-9.5-2 1.5-3 3.5-3 5.5-1.5-1-2-2.5-2-4C8 10 5 12 5 15.5 5 19.2 8 22 12 22Z"/><path d="M12 22c2 0 3-1.5 3-3.2 0-1.8-1.4-2.8-2.2-4.3-.7 1-1.8 1.8-1.8 3 0 .8-.4 1.4-1 2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.2 8.4 4.8 4.8 0 0 0 7 18Z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 4h6"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/><path d="M2 13v3M22 13v3"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.2A9 9 0 1 1 10.8 3a7 7 0 0 0 10.2 10.2Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 7h-5V2M4 17h5v5"/><path d="M20 7a9 9 0 0 0-15.3-2.3L4 5M4 17a9 9 0 0 0 15.3 2.3L20 19"/></symbol>
+  <symbol id="i-pin-off" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 4 3H6l4-3-1-6Z"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c5 0 9 4.5 10 8-0.5 1.7-1.7 3.4-3.4 4.7M6.6 6.6C4.3 8.2 2.8 10.4 2 13c1 3.5 5 8 10 8 1.5 0 2.9-.4 4.1-1"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><rect x="8" y="3" width="13" height="13" rx="1"/><path d="M16 21H5a2 2 0 0 1-2-2V8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9 2 2-2 2 1.5 1.5-2 2L17 9l-3 3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<!-- 手机端 PWA 离线状态提示条（证书未信任/未就绪时显示） -->
+<div id="pwa-banner" class="pwa-banner" hidden></div>
+
+<!-- 桌面壳无边框窗口的控制条 -->
+<div class="winbar" id="winbar" hidden>
+  <span class="winbar-grip" title="双击显示 / 隐藏窗口按钮">⠿</span>
+  <div class="win-winbtns mac-btns" data-winbtns>
+    <button data-winbtn="close" title="关闭（隐藏到托盘）"><i></i></button>
+    <button data-winbtn="min" title="最小化"><i></i></button>
+    <button data-winbtn="max" title="最大化 / 还原"><i></i></button>
+  </div>
+  <span class="winbar-title" title="单击或双击本栏折叠到顶部，再点展开">我的工作台 <em>· 常驻桌面</em></span>
+  <div class="winbar-tools">
+    <button id="wb-top-toggle" title="临时置顶开关（默认关闭，可正常切换窗口；Ctrl+Alt+T）"><svg><use href="#i-pin"/></svg></button>
+    <button id="wb-through-toggle" title="鼠标穿透（Ctrl+Alt+I）"><svg><use href="#i-eye-off"/></svg></button>
+    <button id="wb-opacity-cycle" title="切换透明度">◐</button>
+    <button id="wb-fold" title="折叠到顶部 / 展开（双击此栏 / Ctrl+Alt+F / Alt+F）">⌃</button>
+    <button id="wb-max" title="最大化 / 还原（Ctrl+Alt+M）"><svg><use href="#i-max"/></svg></button>
+    <button id="wb-todo" title="切换透明待办列表（Ctrl+Alt+L）">☰</button>
+    <button id="wb-pet" title="收进桌宠悬浮球（Ctrl+Alt+P）">◉</button>
+    <button id="wb-hide" title="隐藏到托盘（Ctrl+Alt+W）"><svg><use href="#i-min"/></svg></button>
+  </div>
+  <div class="win-winbtns mac-btns" data-winbtns>
+    <button data-winbtn="close" title="关闭（隐藏到托盘）"><i></i></button>
+    <button data-winbtn="min" title="最小化"><i></i></button>
+    <button data-winbtn="max" title="最大化 / 还原"><i></i></button>
+  </div>
+</div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">W</div>
+      <div class="brand-text"><strong>我的工作台</strong><span>Personal Workbench</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="dashboard"><svg><use href="#i-grid"/></svg><span>工作台</span></button>
+      <button class="nav-item" data-view="resources"><svg><use href="#i-layers"/></svg><span>资源中心</span><em id="nav-res-count"></em></button>
+      <button class="nav-item" data-view="goals"><svg><use href="#i-target"/></svg><span>目标管理</span></button>
+      <button class="nav-item" data-view="plans"><svg><use href="#i-check-square"/></svg><span>计划任务</span><em id="nav-plan-count"></em></button>
+      <button class="nav-item" data-view="countdowns"><svg><use href="#i-hourglass"/></svg><span>倒计时</span></button>
+      <button class="nav-item" data-view="focus"><svg><use href="#i-timer"/></svg><span>专注空间</span></button>
+      <button class="nav-item" data-view="vault"><svg><use href="#i-key"/></svg><span>密码库</span><em id="nav-vault-count"></em></button>
+    </nav>
+    <div class="nav-divider"></div>
+    <nav class="nav">
+      <button class="nav-item" data-view="settings"><svg><use href="#i-settings"/></svg><span>设置与备份</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="focus-mini" id="focus-mini">
+        <div class="mini-ring"><svg viewBox="0 0 44 44"><circle class="mini-track" cx="22" cy="22" r="19"/><circle class="mini-bar" id="mini-bar" cx="22" cy="22" r="19"/></svg><span id="mini-time">25:00</span></div>
+        <div class="mini-info"><strong id="mini-label">专注计时器</strong><span id="mini-sub">准备开始</span></div>
+        <button class="mini-play" id="mini-play" title="开始/暂停"><svg><use href="#i-play"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" title="菜单"><svg><use href="#i-menu"/></svg></button>
+      <div class="page-title"><h1 id="page-title">工作台</h1><p id="page-sub">今天也把重要的事做好</p></div>
+      <div class="topbar-right">
+        <div class="global-search"><svg><use href="#i-search"/></svg><input id="global-search" type="text" placeholder="搜索资源 / 任务 / 目标  (Ctrl+K)" autocomplete="off"><div class="search-results" id="search-results"></div></div>
+        <div class="clock-box"><strong id="clock-time">--:--:--</strong><span id="clock-date">----</span></div>
+        <button class="sync-badge off" id="sync-badge" title="数据同步状态"><span class="sync-dot"></span>本地模式</button>
+        <button class="icon-btn" id="theme-btn" title="切换明暗主题"><svg><use href="#i-moon"/></svg></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 工作台 -->
+      <section class="view active" id="view-dashboard">
+        <div class="dash-layout">
+          <div class="hero card">
+            <div class="hero-left">
+              <div class="hero-eyebrow" id="hero-date"></div>
+              <h2 id="hero-greet">你好，今天从哪里开始？</h2>
+              <p id="hero-tip">把注意力留给真正重要的事。</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn primary" data-action="quick-add-plan"><svg><use href="#i-plus"/></svg>添加任务</button>
+              <button class="btn ghost" data-action="quick-add-resource"><svg><use href="#i-link"/></svg>收藏链接</button>
+              <button class="btn ghost" data-action="go-focus"><svg><use href="#i-play"/></svg>开始专注</button>
+            </div>
+          </div>
+
+          <div class="stat-grid" id="stat-grid"></div>
+
+          <div class="dash-main">
+            <div class="card dash-col-tasks">
+              <div class="card-head"><div><h3>今日计划</h3><p id="today-progress-text">0 / 0 已完成</p></div><div class="dash-head-ops"><div class="type-select" id="dash-type-filter" title="按任务类型过滤"><button type="button" class="type-select-trigger" id="dash-type-trigger"><span id="dash-type-label">全部</span></button><div class="type-select-menu" id="dash-type-menu"></div></div><button class="text-btn" data-view-jump="plans">全部 <svg><use href="#i-chevron"/></svg></button></div></div>
+              <div class="progress-line"><span id="today-progress-bar"></span></div>
+              <div id="dash-tasks" class="task-list compact"></div>
+            </div>
+            <div class="card dash-col-activity">
+              <div class="card-head"><div><h3>工作状态</h3><p id="health-verdict">健康度概览</p></div></div>
+              <div id="dash-health" class="health-panel"></div>
+            </div>
+            <div class="dash-aside">
+              <div class="card dash-col-cd">
+                <div class="card-head"><div><h3>近期倒计时</h3></div><button class="text-btn" data-view-jump="countdowns">管理 <svg><use href="#i-chevron"/></svg></button></div>
+                <div id="dash-countdowns" class="dash-cd-list"></div>
+              </div>
+              <div class="card dash-col-res">
+                <div class="card-head"><div><h3>常用资源</h3></div><button class="text-btn" data-view-jump="resources">全部 <svg><use href="#i-chevron"/></svg></button></div>
+                <div id="dash-resources" class="quick-res-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card dash-col-goals">
+            <div class="card-head"><div><h3>目标进度</h3></div><button class="text-btn" data-view-jump="goals">全部目标 <svg><use href="#i-chevron"/></svg></button></div>
+            <div id="dash-goals" class="dash-goal-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 资源中心 -->
+      <section class="view" id="view-resources">
+        <div class="view-head">
+          <div><h2>资源中心</h2><p>文件、网页、应用、AI 平台，统一收纳</p></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn ghost" data-action="import-bookmarks"><svg><use href="#i-upload"/></svg>导入书签</button>
+            <button class="btn ghost" data-action="add-folder"><svg><use href="#i-folder"/></svg>新建目录</button>
+            <button class="btn primary" data-action="add-resource"><svg><use href="#i-plus"/></svg>添加资源</button>
+          </div>
+        </div>
+        <div class="res-breadcrumb" id="res-breadcrumb"></div>
+        <div class="toolbar">
+          <div class="tabs" id="resource-tabs">
+            <button class="tab active" data-type="all">全部</button>
+            <button class="tab" data-type="file">文件</button>
+            <button class="tab" data-type="link">网页</button>
+            <button class="tab" data-type="app">应用</button>
+            <button class="tab" data-type="ai">AI 平台</button>
+            <button class="tab" data-type="cloud">云文档</button>
+          </div>
+          <div class="toolbar-right">
+            <div class="res-view-toggle" title="切换资源视图">
+              <button data-res-view="grid" title="图标视图"><svg><use href="#i-grid"/></svg></button>
+              <button data-res-view="list" title="列表视图"><svg><use href="#i-menu"/></svg></button>
+            </div>
+            <div class="filter-search"><svg><use href="#i-search"/></svg><input id="resource-search" type="text" placeholder="搜索名称、描述或标签"></div>
+          </div>
+        </div>
+        <div id="resource-grid" class="resource-grid"></div>
+      </section>
+
+      <!-- 目标管理 -->
+      <section class="view" id="view-goals">
+        <div class="view-head">
+          <div><h2>目标管理</h2><p>看清方向，也看清进度</p></div>
+          <button class="btn primary" data-action="add-goal"><svg><use href="#i-plus"/></svg>新建目标</button>
+        </div>
+        <div class="goal-stats" id="goal-stats"></div>
+        <div id="goal-grid" class="goal-grid"></div>
+      </section>
+
+      <!-- 计划任务 -->
+      <section class="view" id="view-plans">
+        <div class="view-head">
+          <div><h2>计划任务</h2><p>把目标拆成今天能做完的事</p></div>
+          <button class="btn primary" data-action="add-plan"><svg><use href="#i-plus"/></svg>新建任务</button>
+        </div>
+        <div class="plan-mode-bar">
+          <button class="plan-mode active" data-plan-mode="calendar"><svg><use href="#i-calendar"/></svg>日历视图</button>
+          <button class="plan-mode" data-plan-mode="analytics"><svg><use href="#i-grid"/></svg>数据分析</button>
+          <button class="plan-mode" data-plan-mode="todo"><svg><use href="#i-check-square"/></svg>任务清单</button>
+          <!-- 说明：待办清单与列表视图已合并为下方「任务清单」 -->
+          <button class="btn ghost small" id="ai-log-btn" style="margin-left:auto"><svg><use href="#i-bot"/></svg>生成 AI 日志</button>
+        </div>
+        <div id="todo-view">
+          <div class="todo-summary" id="todo-summary"></div>
+          <div class="type-filter-bar"><span class="type-filter-label">类型筛选</span><div class="type-filters" id="type-filter"></div></div>
+          <div class="toolbar">
+            <div class="tabs" id="todo-tabs">
+              <button class="tab active" data-todo-range="today">今日待办</button>
+              <button class="tab" data-todo-range="overdue">逾期</button>
+              <button class="tab" data-todo-range="week">本周</button>
+              <button class="tab" data-todo-range="all">全部未完成</button>
+              <button class="tab" data-todo-range="done">已完成</button>
+            </div>
+            <div class="inline-add"><input id="todo-quick-input" type="text" placeholder="添加待办，回车确认"><button class="btn small" id="todo-quick-btn">添加</button></div>
+          </div>
+          <div class="todo-legend" id="todo-legend">
+            <span><i style="background:#ef4444"></i>紧急 · 逾期≥3天或高优逾期</span>
+            <span><i style="background:#f97316"></i>较急 · 逾期1-2天</span>
+            <span><i style="background:#f59e0b"></i>留意 · 今日中优</span>
+            <span><i style="background:#6366f1"></i>常规</span>
+          </div>
+          <div id="todo-list" class="task-list"></div>
+        </div>
+        <div id="calendar-view" style="display:none">
+          <div class="toolbar">
+            <div class="cal-nav"><button class="icon-btn" id="cal-prev" title="上一周 / 上月">‹</button><strong id="cal-title"></strong><button class="icon-btn" id="cal-next" title="下一周 / 下月">›</button><button class="btn ghost small" id="cal-today">今天</button></div>
+            <div class="cal-view-tabs"><button class="cal-view-tab active" data-cal-view="week">周</button><button class="cal-view-tab" data-cal-view="month">月</button></div>
+            <div class="cal-legend"><span><i style="background:#4f46e5"></i>待办</span><span><i style="background:#f59e0b"></i>暂停</span><span><i style="background:#10b981"></i>完成</span><span class="muted">拖动任务块改期改时间 · 点空白处快速新建</span></div>
+          </div>
+          <div id="cal-month" style="display:none"><div class="card calendar-card"><div id="cal-grid"></div></div></div>
+          <div id="cal-week" class="card week-card"><div id="week-grid"></div></div>
+        </div>
+        <div id="analytics" style="display:none"></div>
+      </section>
+
+      <!-- 倒计时 -->
+      <section class="view" id="view-countdowns">
+        <div class="view-head">
+          <div><h2>倒计时</h2><p>每一个期待都有具体日期</p></div>
+          <button class="btn primary" data-action="add-countdown"><svg><use href="#i-plus"/></svg>新建倒计时</button>
+        </div>
+        <div id="countdown-grid" class="countdown-grid"></div>
+      </section>
+
+      <!-- 专注空间 -->
+      <section class="view" id="view-focus">
+        <div class="view-head">
+          <div><h2>专注空间</h2><p>番茄工作法，把注意力还给重要的事</p></div>
+          <button class="btn ghost" data-action="focus-settings"><svg><use href="#i-settings"/></svg>时长设置</button>
+        </div>
+        <div class="focus-layout">
+          <div class="card focus-main">
+            <div class="mode-tabs" id="mode-tabs">
+              <button class="mode active" data-mode="work">专注</button>
+              <button class="mode" data-mode="short">短休息</button>
+              <button class="mode" data-mode="long">长休息</button>
+            </div>
+            <div class="big-timer xl"><svg viewBox="0 0 260 260"><circle class="track" cx="130" cy="130" r="116"/><circle class="bar" id="focus-bar" cx="130" cy="130" r="116"/></svg><div class="timer-center"><strong id="focus-time">25:00</strong><span id="focus-state">准备就绪</span></div></div>
+            <div class="timer-controls">
+              <button class="btn primary lg" id="focus-toggle"><svg><use href="#i-play"/></svg><span>开始专注</span></button>
+              <button class="btn ghost lg" id="focus-reset"><svg><use href="#i-rotate"/></svg>重置</button>
+              <button class="btn ghost lg" id="focus-skip"><svg><use href="#i-chevron"/></svg>跳过</button>
+            </div>
+            <div class="focus-task-line"><svg><use href="#i-target"/></svg><span id="focus-task-text">当前未绑定任务</span><button class="text-btn" id="pick-focus-task">选择任务</button></div>
+          </div>
+          <div class="focus-side">
+            <div class="card">
+              <div class="card-head"><div><h3>今日专注</h3><p>累积的每一次投入</p></div></div>
+              <div class="focus-stats" id="focus-stats"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>今日记录</h3><p>完成的专注时段</p></div></div>
+              <div id="focus-log" class="focus-log"></div>
+            </div>
+            <div class="card tips-card">
+              <h3>专注小贴士</h3>
+              <ul><li>一次只处理一件事，任务切换是最大的效率杀手。</li><li>25 分钟后起身活动一下，让大脑真正休息。</li><li>把手机放到看不见的地方，比靠意志力更有效。</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 密码库 -->
+      <section class="view" id="view-vault">
+        <div class="view-head">
+          <div><h2>密码库</h2><p>本地加密保存账号，点击资源链接可代填登录（需人工确认提交）</p></div>
+          <div class="vault-head-actions" id="vault-head-actions"></div>
+        </div>
+        <div id="vault-body"></div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="view" id="view-settings">
+        <div class="view-head"><div><h2>设置与备份</h2><p>数据保存在本机浏览器，可随时导出</p></div></div>
+        <div class="settings-grid">
+          <div class="card">
+            <h3>个人设置</h3>
+            <div class="setting-row"><label>称呼</label><input id="setting-name" type="text" placeholder="怎么称呼你"></div>
+            <div class="setting-row"><label>专注时长（分钟）</label><input id="setting-work" type="number" min="1" max="180"></div>
+            <div class="setting-row"><label>短休息（分钟）</label><input id="setting-short" type="number" min="1" max="60"></div>
+            <div class="setting-row"><label>长休息（分钟）</label><input id="setting-long" type="number" min="1" max="120"></div>
+            <div class="setting-row"><label>长休息间隔</label><input id="setting-interval" type="number" min="2" max="12"></div>
+            <div class="setting-row"><label>结束提示音</label><input id="setting-sound" type="checkbox"></div>
+            <button class="btn primary" id="save-settings">保存设置</button>
+          </div>
+          <div class="card sync-card" id="sync-card">
+            <h3>手机 / 电脑同步</h3>
+            <p class="muted" id="sync-desc">在桌面壳中运行时，会自动开启局域网同步：手机与电脑访问同一地址，数据实时互通。</p>
+            <div id="sync-info" class="sync-info"></div>
+            <div class="sync-origin-row">
+              <label for="sync-origin-input">同步地址</label>
+              <input id="sync-origin-input" type="url" placeholder="http://192.168.1.10:8787" autocomplete="off" spellcheck="false">
+              <button class="btn ghost small" id="sync-origin-save">保存</button>
+            </div>
+            <p class="sync-install-tip">手机扫码打开后，能安装时直接点「安装应用」；若浏览器不显示安装按钮，iPhone 点「分享 → 添加到主屏幕」，安卓点「菜单 → 安装应用」。安装后可离线使用，回到同一 WiFi 自动同步。</p>
+            <div id="sync-conflict-tip" class="sync-conflict-tip" hidden>检测到离线改动与电脑端更新冲突，已备份本地数据。<button class="text-btn" id="sync-backup-export">导出备份</button></div>
+            <div class="backup-actions" id="sync-actions">
+              <button class="btn ghost" id="sync-urls-btn"><svg><use href="#i-sync"/></svg>查看同步地址</button>
+              <button class="btn ghost" id="sync-now-btn"><svg><use href="#i-rotate"/></svg>立即同步</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>数据管理</h3>
+            <p class="muted">所有数据仅存储在本机浏览器的本地存储中。建议定期导出备份。</p>
+            <div class="backup-actions">
+              <button class="btn ghost" id="export-btn"><svg><use href="#i-download"/></svg>导出备份（JSON）</button>
+              <button class="btn ghost" id="import-btn"><svg><use href="#i-upload"/></svg>导入备份</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <div class="backup-actions">
+              <button class="btn ghost" id="export-csv-btn"><svg><use href="#i-download"/></svg>导出任务 CSV</button>
+              <button class="btn ghost" id="export-log-btn"><svg><use href="#i-download"/></svg>导出今日工作日志（MD）</button>
+              <button class="btn ghost" id="ai-log-settings-btn"><svg><use href="#i-bot"/></svg>生成 AI 日志</button>
+            </div>
+            <div class="data-summary" id="data-summary"></div>
+            <button class="btn danger-text" id="clear-btn"><svg><use href="#i-trash"/></svg>清空所有数据</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 手机端底部导航 -->
+<nav class="mobile-nav" id="mobile-nav">
+  <button class="mnav active" data-view="dashboard"><svg><use href="#i-grid"/></svg><span>工作台</span></button>
+  <button class="mnav" data-view="plans"><svg><use href="#i-calendar"/></svg><span>计划</span></button>
+  <button class="mnav" data-view="goals"><svg><use href="#i-target"/></svg><span>目标</span></button>
+  <button class="mnav" data-view="resources"><svg><use href="#i-layers"/></svg><span>资源</span></button>
+  <button class="mnav" data-view="settings"><svg><use href="#i-settings"/></svg><span>设置</span></button>
+</nav>
+<button class="mobile-fab" id="mobile-fab" title="快速添加待办"><svg><use href="#i-plus"/></svg></button>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+<div class="health-tip" id="health-tip" hidden></div>
+<div class="modal-backdrop" id="modal-backdrop"><div class="modal" id="modal" role="dialog" aria-modal="true"><span class="modal-resize" data-resize="n"></span><span class="modal-resize" data-resize="s"></span><span class="modal-resize" data-resize="w"></span><span class="modal-resize" data-resize="e"></span><span class="modal-resize" data-resize="nw"></span><span class="modal-resize" data-resize="ne"></span><span class="modal-resize" data-resize="sw"></span><span class="modal-resize" data-resize="se"></span><div class="modal-head" id="modal-head" title="拖动移动窗口，双击最大化 / 还原"><h3 id="modal-title">标题</h3><span class="modal-head-tools"><button class="icon-btn" id="modal-zoom" title="最大化 / 还原"><svg><use href="#i-max"/></svg></button><button class="icon-btn" id="modal-close" data-modal-close title="关闭"><svg><use href="#i-close"/></svg></button></span></div><div class="modal-body" id="modal-body"></div><div class="modal-foot" id="modal-foot"></div></div></div>
+
+<script src="vendor/cloud-sdk.global.js"></script>
+<script src="app.js"></script>
+<script src="peer-client.js"></script>
+</body>
+</html>
