@@ -150,6 +150,8 @@ var CLOUD = {
         return false;
       }
       var remote = d.state, remoteT = Number(remote.updatedAt) || 0;
+      // 电脑在 state 里广播了局域网入口；无条件缓存（即使版本号未变），供设置页显示真实 IP / 一键直连
+      try { cacheRemoteLan(remote); } catch (e) {}
       var localT = Number(state.updatedAt) || 0;
       if (remoteT > localT) {
         if (SYNC.pendingPush) backupConflict(state, remoteT);
@@ -438,6 +440,27 @@ function isLanHttpPage() {
   return /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h);
 }
 function cloudFirst() { return CLOUD.enabled && !isLanHttpPage(); }
+/* 从云端 state 读取电脑广播的局域网入口（settings.lanEndpoint / lanIps），
+   缓存成本地局域网地址列表，供设置页显示真实电脑 IP 与"一键局域网直连"。 */
+function cacheRemoteLan(remote) {
+  if (!remote || !remote.settings) return false;
+  const ep = remote.settings.lanEndpoint || '';
+  const ips = Array.isArray(remote.settings.lanIps) ? remote.settings.lanIps : [];
+  const urls = [];
+  if (/^https?:\/\//.test(ep)) urls.push(ep);
+  ips.forEach(ip => { if (/^\d+\.\d+\.\d+\.\d+$/.test(ip)) urls.push('http://' + ip + ':8787'); });
+  if (!urls.length) return false;
+  const before = (SYNC.lanUrls || []).join('|');
+  cacheLanUrls(urls, ips);
+  return before !== (SYNC.lanUrls || []).join('|');
+}
+/* 电脑的局域网直连入口（可能是云端广播来的，也可能是本地探测的） */
+function lanEntryUrl() {
+  const list = (SYNC.lanUrls || []).filter(u => /^http:/.test(u));
+  const u = list.find(x => /\/m\/?$/.test(x)) || list[0] ||
+    (SYNC.serverIPs.length ? 'http://' + SYNC.serverIPs[0] + ':' + portOf(SYNC.origin) + '/m' : '');
+  return u ? u.replace(/\/+$/, '') : '';
+}
 
 async function probeSync(opts = {}) {
   // 局域网 HTTP 页面：同源直连优先，云服停/断网都不影响
@@ -3033,8 +3056,11 @@ function renderSyncSettings() {
   const ct = $('#sync-conflict-tip');
   if (ct) { let has = false; try { has = !!localStorage.getItem('wb-offline-backup'); } catch (e) {} ct.hidden = !has; }
 
-  const urls = SYNC.lanUrls.length ? SYNC.lanUrls.slice() : (/^https?:/.test(SYNC.origin) ? [SYNC.origin] : []);
-  const autoPrimary = urls[0] || SYNC.origin;
+  // 优先显示云端广播来的电脑局域网入口（真实 IP），而非云端域名；公网 PWA 无法自选局域网直连通道
+  const lanEntry = lanEntryUrl();
+  const urlsRaw = SYNC.lanUrls.length ? SYNC.lanUrls.slice() : (/^https?:/.test(SYNC.origin) ? [SYNC.origin] : []);
+  const urls = lanEntry && !urlsRaw.some(u => hostOf(u) === hostOf(lanEntry)) ? [lanEntry, ...urlsRaw] : urlsRaw;
+  const autoPrimary = lanEntry || urls[0] || SYNC.origin;
   const primary = SYNC.shareUrlOverride || autoPrimary;
   const pcIp = hostOf(primary) || SYNC.serverIPs[0] || '自动获取中';
   const peer = SYNC.desktop ? (pcIp === '自动获取中' ? '本机' : pcIp) : (SYNC.peerIP || '获取中…');
@@ -3083,12 +3109,22 @@ function renderSyncSettings() {
         <a class="btn ghost small" href="${esc(qrSrc)}" download="工作台安装二维码.png">保存二维码</a>
       </div>
     </div></div>` : '';
+  // 公网 HTTPS 页面无法直接读取局域网 HTTP；提供一键跳转到电脑局域网入口，云服停掉也能同步
+  const lanDirectBlock = (!isLanHttpPage() && lanEntry) ? `
+    <div class="sync-lan-direct">
+      <strong>⚡ 局域网直连（云服停掉也能同步）</strong>
+      <p>当前是公网页面，浏览器不允许直接读取局域网数据。点下方按钮切到电脑局域网地址，即可绕过云端、与电脑直接同步。</p>
+      <div class="sync-lan-direct-actions">
+        <a class="btn primary small" href="${esc(lanEntry)}">打开局域网版 ${esc(hostOf(lanEntry))}</a>
+        <button type="button" class="btn ghost small" id="sync-lan-copy">复制地址</button>
+      </div>
+    </div>` : '';
 
   if (!SYNC.available) {
     desc.textContent = SYNC.pendingPush
       ? '当前离线，改动已保存在本机；连上同一 WiFi 后会自动上传并与电脑合并。'
       : '在桌面壳中运行时自动开启局域网同步；直接用浏览器打开时数据仅保存在本机。';
-    info.innerHTML = netLine + certGuide + `<div class="sync-off-tip">${SYNC.pendingPush ? '离线待同步 · 已有改动保存在本机' : '当前为本地模式 · 数据存于此浏览器'}<br><span>可在下方修改同步地址；桌面端可双击「启动工作台.bat」开启同步服务</span></div>` + qrBlock;
+    info.innerHTML = netLine + certGuide + `<div class="sync-off-tip">${SYNC.pendingPush ? '离线待同步 · 已有改动保存在本机' : '当前为本地模式 · 数据存于此浏览器'}<br><span>可在下方修改同步地址；桌面端可双击「启动工作台.bat」开启同步服务</span></div>` + lanDirectBlock + qrBlock;
     return;
   }
   desc.textContent = isPhone
@@ -3103,6 +3139,7 @@ function renderSyncSettings() {
       <button type="button" class="btn primary small" id="sync-url-save">保存地址</button>
     </div>
     ${SYNC.shareUrlOverride ? `<div class="sync-manual-tip">已手动指定地址 · <button type="button" class="text-btn" id="sync-url-reset">恢复自动获取</button></div>` : ''}
+    ${lanDirectBlock}
     ${qrBlock}
     ${urls.length > 1 ? `<div class="sync-other">其他地址：${urls.slice(1).filter(u => u !== primary).map(u => `<span>${esc(u)}</span>`).join('') || '<span>—</span>'}</div>` : ''}
     <div class="sync-status-line"><span class="sync-dot ${SYNC.connected ? 'on' : ''}"></span>${SYNC.pendingPush ? '待同步改动，正在上传…' : (SYNC.connected ? '同步正常 · 最近同步 ' + new Date(SYNC.lastSync).toLocaleTimeString('zh-CN') : '同步连接中断，将自动重连')}</div>`;
@@ -3507,6 +3544,12 @@ document.addEventListener('click', async e => {
   if (copy) {
     const v = $('#sync-url-text') ? $('#sync-url-text').value : SYNC.origin;
     try { await navigator.clipboard.writeText(v); toast('地址已复制', 'ok'); } catch (err) { toast('复制失败，请手动选取', 'err'); }
+  }
+  const lanCopy = e.target.closest('#sync-lan-copy');
+  if (lanCopy) {
+    const u = lanEntryUrl();
+    try { await navigator.clipboard.writeText(u); toast('局域网地址已复制', 'ok'); } catch (err) { toast('复制失败，请手动选取', 'err'); }
+    return;
   }
   const refresh = e.target.closest('#sync-url-refresh');
   if (refresh) {
