@@ -1,5 +1,5 @@
 /* 工作台 PWA 离线缓存：静态资源缓存优先、导航离线回退首页；API 一律走网络 */
-const CACHE = 'wb-workbench-v5';
+const CACHE = 'wb-workbench-v6';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png',
