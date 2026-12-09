@@ -427,15 +427,34 @@ function backupConflict(local, remoteT) {
   try { localStorage.setItem('wb-offline-backup', JSON.stringify({ at: Date.now(), remoteT, state: local })); } catch (e) {}
   SYNC.conflictBackup = true;
 }
+/* 同步通道决策（无云服也能局域网自动同步的关键）：
+   - 手机以 http://电脑IP:8787 打开（局域网 HTTP 页面）：同源直连 /api/state，完全不依赖云
+   - 公网 HTTPS PWA：浏览器禁止 HTTPS 页面访问局域网 HTTP，只能走云；云失败时尽力再试自定义地址
+   - 判断依据：协议为 http + 主机为私有网段（非 loopback），或用户手动指定了同步地址 */
+function isLanHttpPage() {
+  if (location.protocol !== 'http:') return false;
+  const h = location.hostname;
+  if (h === 'localhost' || h === '127.0.0.1' || h === '::1') return false;
+  return /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h);
+}
+function cloudFirst() { return CLOUD.enabled && !isLanHttpPage(); }
+
 async function probeSync(opts = {}) {
-  // 公网静态版：走云端同步（与桌面端共用云端记录），不探测局域网服务
+  // 局域网 HTTP 页面：同源直连优先，云服停/断网都不影响
+  if (isLanHttpPage()) return await probeLan(opts);
+  // 公网静态版：走云端；云失败且设了自定义局域网地址时，尽力再试局域网
   if (CLOUD.enabled) {
-    await CLOUD.pull();
+    const ok = await CLOUD.pull();
     if (SYNC.pendingPush) await CLOUD.push();
     if (!SYNC.timer) startSyncLoop();
     updateSyncBadge();
-    return true;
+    if (ok || SYNC.connected) return true;
+    if (SYNC.customOrigin) return await probeLan(opts);
+    return false;
   }
+  return await probeLan(opts);
+}
+async function probeLan(opts = {}) {
   if (!SYNC.desktop && !SYNC.customOrigin && (location.protocol === 'file:' || location.protocol === '')) {
     SYNC.available = false; startRetryLoop(); updateSyncBadge(); return false;
   }
@@ -479,7 +498,7 @@ function setSyncOrigin(raw) {
   return true;
 }
 async function pullRemote() {
-  if (CLOUD.enabled) { await CLOUD.pull(); return; }
+  if (cloudFirst()) { await CLOUD.pull(); return; }
   if (!SYNC.available || SYNC.pushing) return;
   try {
     const r = await fetch(SYNC.origin + '/api/state', { cache: 'no-store' });
@@ -513,7 +532,7 @@ async function pullRemote() {
 }
 let pushTimer = null;
 function pushRemoteSoon() {
-  if (CLOUD.enabled) {
+  if (cloudFirst()) {
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => { CLOUD.push(); }, 280);
     return;
@@ -523,7 +542,7 @@ function pushRemoteSoon() {
   pushTimer = setTimeout(pushRemote, 280);
 }
 async function pushRemote() {
-  if (CLOUD.enabled) { await CLOUD.push(); return; }
+  if (cloudFirst()) { await CLOUD.push(); return; }
   if (!SYNC.available || SYNC.pushing) return;
   SYNC.pushing = true;
   try {
@@ -3737,8 +3756,15 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('beforeunload', () => { activeTick(); saveActiveState(); });
 // 桌面壳初始化（拿实际端口）后再连同步，避免端口递增时连错
 Promise.resolve(initDesktopChrome()).catch(() => {}).then(async () => {
+  if (isLanHttpPage()) {
+    // 局域网 HTTP 页面：同源直连电脑同步服务，云服停/断网都能自动同步
+    SYNC.available = false;
+    await probeSync({ force: true });
+    updateSyncBadge(); renderSyncSettings();
+    return;
+  }
   if (CLOUD.enabled) {
-    // 公网 PWA：直接连云端，无需探测局域网 IP（DHCP 变化无关）
+    // 公网 PWA：先走云端；云失败会自动降级探测局域网
     await probeSync({ force: true });
     updateSyncBadge(); renderSyncSettings();
     return;
